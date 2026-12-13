@@ -1,24 +1,24 @@
 CC=gcc
-CFLAGS=-Wall
+CFLAGS=-Wall -pthread
 EXEC=bhttpd
+SRC=~/bhttpd/src
+PREFIX=~/opt/bhttpd
 
-~/bhttpd/src/$(EXEC): ~/bhttpd/src/bhttpd.o ~/bhttpd/src/path.o ~/bhttpd/src/socket.o
+OBJS=$(SRC)/bhttpd.o $(SRC)/checkPathArg.o $(SRC)/socket.o $(SRC)/isValid.o \
+     $(SRC)/sendResponse.o $(SRC)/handleRequest.o $(SRC)/status.o \
+     $(SRC)/log.o $(SRC)/readConfig.o
+
+$(SRC)/$(EXEC): $(OBJS)
 	$(CC) $(CFLAGS) $^ -o $@
 
-~/bhttpd/src/bhttpd.o: ~/bhttpd/src/bhttpd.c ~/bhttpd/src/bhttpd.h
-	$(CC) $(CFLAGS) -c $< -o $@
-
-~/bhttpd/src/path.o: ~/bhttpd/src/path.c
-	$(CC) $(CFLAGS) -c $< -o $@
-
-~/bhttpd/src/socket.o: ~/bhttpd/src/socket.c
+$(SRC)/%.o: $(SRC)/%.c $(SRC)/bhttpd.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 .PHONY: clean install
 
 clean:
-	rm -f ~/bhttpd/src/*.o ~/bhttpd/src/$(EXEC)
+	rm -f $(SRC)/*.o $(SRC)/$(EXEC)
 
-install: ~/bhttpd/src/$(EXEC)
-	cp $< ~/opt/bhttpd/sbin/$(EXEC)
-	chmod +x ~/opt/bhttpd/sbin/$(EXEC)
+install: $(SRC)/$(EXEC)
+	mkdir -p $(PREFIX)/sbin $(PREFIX)/var/log $(PREFIX)/etc $(PREFIX)/srv
+	install -m 755 $< $(PREFIX)/sbin/$(EXEC)
